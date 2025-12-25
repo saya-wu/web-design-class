@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會員註冊</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-image: url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+        }
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-top: 4px solid #8E9775;
+            backdrop-filter: blur(10px);
+        }
+        h2 {
+            color: #8E9775;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #8E9775;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #C7C8A8;
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #8E9775;
+            background-color: #ffffff;
+        }
+        .radio-group, .checkbox-group {
+            margin-top: 5px;
+            padding: 10px;
+            background-color: rgba(234, 231, 220, 0.6);
+            border-radius: 4px;
+        }
+        .radio-group label, .checkbox-group label {
+            display: inline;
+            font-weight: normal;
+            margin-right: 15px;
+            color: #555;
+        }
+        .button-group {
+            margin-top: 25px;
+            text-align: center;
+        }
+        button {
+            padding: 12px 35px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        button[type="submit"] {
+            background-color: #8E9775;
+            color: white;
+        }
+        button[type="submit"]:hover {
+            background-color: #7A8464;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        button[type="reset"] {
+            background-color: #A4A583;
+            color: white;
+        }
+        button[type="reset"]:hover {
+            background-color: #8E9170;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .required {
+            color: #8E9775;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>會員註冊</h2>
+        <form action="join.php" method="POST">
+            <div class="form-group">
+                <label for="userid">User ID <span class="required">*</span></label>
+                <input type="text" id="userid" name="userid" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密碼 <span class="required">*</span></label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="username">姓名 <span class="required">*</span></label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email <span class="required">*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>性別 <span class="required">*</span></label>
+                <div class="radio-group">
+                    <input type="radio" id="male" name="gender" value="男" required>
+                    <label for="male">男</label>
+                    <input type="radio" id="female" name="gender" value="女" required>
+                    <label for="female">女</label>
+                    <input type="radio" id="other" name="gender" value="其他" required>
+                    <label for="other">其他</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="city">居住城市 <span class="required">*</span></label>
+                <select id="city" name="city" required>
+                    <option value="">請選擇</option>
+                    <option value="台北市">台北市</option>
+                    <option value="新北市">新北市</option>
+                    <option value="桃園市">桃園市</option>
+                    <option value="台中市">台中市</option>
+                    <option value="台南市">台南市</option>
+                    <option value="高雄市">高雄市</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>興趣</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="sports" name="interests[]" value="運動">
+                    <label for="sports">運動</label>
+                    <input type="checkbox" id="reading" name="interests[]" value="閱讀">
+                    <label for="reading">閱讀</label>
+                    <input type="checkbox" id="music" name="interests[]" value="音樂">
+                    <label for="music">音樂</label>
+                    <input type="checkbox" id="travel" name="interests[]" value="旅遊">
+                    <label for="travel">旅遊</label>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit">送出</button>
+                <button type="reset">重設</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+*.swp
+*~
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*
+
+# PHP
+users.txt
+*.log
+
+# Temporary files
+*.tmp
+*.temp

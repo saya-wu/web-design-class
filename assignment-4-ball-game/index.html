@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ball Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #eaaf66 0%, #a2574b 100%);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #ea9966;
+            font-size: 28px;
+        }
+
+        .score-display, .round-display {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #score, #round {
+            color: #ea9b66;
+            font-size: 24px;
+        }
+
+        .menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .menu h2 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .diff-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: 2px solid #ead266;
+            background: white;
+            color: #ead466;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .diff-btn:hover {
+            background: #eae166;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .diff-btn.selected {
+            background: #ea7866;
+            color: white;
+        }
+
+        .start-btn {
+            padding: 15px 60px;
+            font-size: 20px;
+            background: #ea8766;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background: #d38155;
+            transform: scale(1.05);
+        }
+
+        .start-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .game-area {
+            width: 100%;
+            height: calc(100vh - 70px);
+            position: relative;
+        }
+
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .ball:hover {
+            transform: scale(1.1);
+        }
+
+        .ball:active {
+            transform: scale(0.95);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .menu {
+                padding: 30px 20px;
+                width: 90%;
+            }
+
+            .difficulty-buttons {
+                flex-direction: column;
+            }
+
+            .diff-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>Ball Game</h1>
+            <div class="score-display">分數: <span id="score">0</span></div>
+            <div class="round-display">回合: <span id="round">0</span>/10</div>
+        </div>
+
+        <div class="menu" id="menu">
+            <h2>選擇難度</h2>
+            <div class="difficulty-buttons">
+                <button class="diff-btn" data-level="easy">簡單</button>
+                <button class="diff-btn" data-level="medium">中等</button>
+                <button class="diff-btn" data-level="hard">困難</button>
+            </div>
+            <button id="startBtn" class="start-btn" disabled>開始遊戲</button>
+        </div>
+
+        <div class="game-area" id="gameArea"></div>
+    </div>
+
+    <script>
+        class BallGame {
+            constructor() {
+                this.score = 0;
+                this.round = 0;
+                this.maxRounds = 10;
+                this.isPlaying = false;
+                this.currentBall = null;
+                this.difficulty = null;
+
+                this.difficulties = {
+                    easy: { size: 100, displayTime: 1500 },
+                    medium: { size: 70, displayTime: 1200 },
+                    hard: { size: 50, displayTime: 900 }
+                };
+
+                this.initElements();
+                this.initEventListeners();
+                this.initAudio();
+            }
+
+            initElements() {
+                this.menu = document.getElementById('menu');
+                this.startBtn = document.getElementById('startBtn');
+                this.gameArea = document.getElementById('gameArea');
+                this.scoreDisplay = document.getElementById('score');
+                this.roundDisplay = document.getElementById('round');
+            }
+
+            initAudio() {
+                this.audioContext = null;
+
+                // 初始化 Web Audio API
+                if (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined') {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            initEventListeners() {
+                document.querySelectorAll('.diff-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.selectDifficulty(e));
+                });
+
+                this.startBtn.addEventListener('click', () => this.startGame());
+            }
+
+            selectDifficulty(e) {
+                document.querySelectorAll('.diff-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+
+                e.target.classList.add('selected');
+                this.difficulty = e.target.dataset.level;
+                this.startBtn.disabled = false;
+            }
+
+            startGame() {
+                this.score = 0;
+                this.round = 0;
+                this.isPlaying = true;
+
+                this.updateDisplay();
+                this.menu.classList.add('hidden');
+
+                this.nextRound();
+            }
+
+            nextRound() {
+                if (this.round >= this.maxRounds) {
+                    this.endGame();
+                    return;
+                }
+
+                this.round++;
+                this.updateDisplay();
+
+                const delay = Math.random() * 5000;
+                setTimeout(() => {
+                    if (this.isPlaying) {
+                        this.spawnBall();
+                    }
+                }, delay);
+            }
+
+            spawnBall() {
+                const config = this.difficulties[this.difficulty];
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+
+                const size = config.size;
+                ball.style.width = size + 'px';
+                ball.style.height = size + 'px';
+
+                const maxX = this.gameArea.clientWidth - size;
+                const maxY = this.gameArea.clientHeight - size;
+
+                const x = Math.random() * maxX;
+                const y = Math.random() * maxY;
+
+                ball.style.left = x + 'px';
+                ball.style.top = y + 'px';
+
+                let clicked = false;
+
+                ball.addEventListener('click', () => {
+                    if (!clicked && this.isPlaying) {
+                        clicked = true;
+                        this.score += 10;
+                        this.updateDisplay();
+                        this.playClickSound();
+                        this.removeBall(ball);
+                        this.nextRound();
+                    }
+                });
+
+                this.gameArea.appendChild(ball);
+                this.currentBall = ball;
+
+                setTimeout(() => {
+                    if (!clicked && this.isPlaying) {
+                        this.playMissSound();
+                        this.removeBall(ball);
+                        this.nextRound();
+                    }
+                }, config.displayTime);
+            }
+
+            removeBall(ball) {
+                if (ball && ball.parentNode) {
+                    ball.parentNode.removeChild(ball);
+                }
+                this.currentBall = null;
+            }
+
+            updateDisplay() {
+                this.scoreDisplay.textContent = this.score;
+                this.roundDisplay.textContent = this.round;
+            }
+
+            endGame() {
+                this.isPlaying = false;
+                this.playGameOverSound();
+
+                setTimeout(() => {
+                    alert(`遊戲結束！\n最終分數: ${this.score}`);
+                    this.menu.classList.remove('hidden');
+                }, 500);
+            }
+
+            // Web Audio API 音效生成
+            playClickSound() {
+                if (!this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.1);
+            }
+
+            playMissSound() {
+                if (!this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.value = 200;
+                oscillator.type = 'sawtooth';
+
+                gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.2);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.2);
+            }
+
+            playGameOverSound() {
+                if (!this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.setValueAtTime(400, this.audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(200, this.audioContext.currentTime + 0.5);
+                oscillator.type = 'triangle';
+
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.5);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.5);
+            }
+        }
+
+        // 啟動遊戲
+        const game = new BallGame();
+    </script>
+</body>
+</html>
